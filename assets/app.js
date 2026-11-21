@@ -93,7 +93,7 @@
       </div>
       <div class="added__item" id="addedItem"></div>
       <div class="added__sum"><span>Im Warenkorb</span><strong><span id="addedCount"></span> · <span id="addedTotal"></span></strong></div>
-      <p class="muted small added__vat">inkl. MwSt., zzgl. Lieferkosten</p>
+      <p class="muted small added__vat">inkl. MwSt., kostenlose Lieferung</p>
       <div class="added__btns">
         <a class="btn btn--orange" href="kasse.html">Jetzt bestellen</a>
         <button class="btn btn--ghost" data-close>Weiter einkaufen</button>
@@ -173,7 +173,7 @@
         <p class="card__meta">${p.meta}</p>
         <div class="price">
           <strong>${priceHtml(p)}</strong>${p.regular ? `<del aria-label="Statt ${eur(p.regular)}">${eur(p.regular)}</del>` : ""}
-          <small>inkl. MwSt., zzgl. Lieferung</small>
+          <small>inkl. MwSt., kostenlose Lieferung</small>
         </div>
         ${p.request ? `<a class="btn" href="${askLink(p)}">Anfragen</a>` : `<button class="btn" data-add="${p.id}">In den Warenkorb</button>`}
       </div>
@@ -236,7 +236,7 @@
         <h1>${p.title}</h1>
         <div class="price price--lg">
           <strong>${priceHtml(p)}</strong>${p.regular ? `<del aria-label="Statt ${eur(p.regular)}">${eur(p.regular)}</del><span class="save">Sie sparen ${eur(p.regular - p.price)}</span>` : ""}
-          <small>inkl. MwSt., zzgl. Lieferkosten</small>
+          <small>inkl. MwSt., kostenlose Lieferung</small>
         </div>
         ${p.example ? `<p class="ph example-note">Beispielprodukt – Name, Preis, Foto und Details werden durch das echte Angebot ersetzt.</p>` : p.request ? `<p class="stock"><span class="dot"></span>Auf Anfrage</p>` : `<p class="stock"><span class="dot"></span>Auf Lager</p>`}
         <p class="pd__desc">${p.desc || CAT_TEXT[p.cat] || ""}</p>
@@ -249,7 +249,7 @@
           <button class="btn" id="buy">In den Warenkorb</button>
         </div>`}
         <ul class="pd__trust">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg><span><b>Lieferung per LKW</b>Liefertermin wird nach der Bestellung abgestimmt</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg><span><b>Kostenlose Lieferung per LKW</b>In der Regel in 4–7 Werktagen</span></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Sichere Bezahlung</b>Verschlüsselte Übertragung Ihrer Daten</span></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><span><b>Fragen?</b><a href="tel:+491784322763">+49 178 4322763</a></span></li>
         </ul>
@@ -341,7 +341,7 @@
   // ---------- Checkout page ----------
   function renderCheckout() {
     const ids = Object.keys(cart).filter(byId);
-    const done = !$("#orderDone").hidden || !$("#payEmbed").hidden;
+    const done = !$("#orderDone").hidden || !$("#payEmbed").hidden || !$("#quoteView").hidden;
     $("#coEmpty").hidden = ids.length > 0 || done;
     $("#coMain").hidden = !ids.length || done;
     if (!ids.length) return;
@@ -359,7 +359,6 @@
     const SHOP = window.SHOP || { name: "AMPERKAMIN", email: "", address: [], legal: [], onlinePayment: true };
     const co = $("#checkoutForm");
     const submitBtn = co.querySelector(".co__submit");
-    const submitLabel = submitBtn.textContent;
     const t = s => (window.I18N ? I18N.t(s) : s);
     const showError = msg => { const err = $("#coError"); err.textContent = t(msg); err.hidden = false; err.scrollIntoView({ behavior: "smooth", block: "center" }); };
     document.querySelectorAll(".shop-mail").forEach(a => { a.href = "mailto:" + SHOP.email; a.textContent = SHOP.email; });
@@ -401,7 +400,44 @@
       };
     }
 
-    // ----- Bank transfer: PDF quote + pre-filled e-mail -----
+    // ----- Bank transfer: on-screen quote, PDF + pre-filled e-mail -----
+    const QUOTE_TERMS = [
+      "Zahlung per Banküberweisung. Unsere Bankverbindung erhalten Sie per E-Mail.",
+      "Lieferung per LKW, in der Regel innerhalb von 4–7 Werktagen nach Zahlungseingang. Vor der Anlieferung stimmen wir den Termin mit Ihnen ab.",
+      "Bitte geben Sie bei der Überweisung die Angebotsnummer als Verwendungszweck an."
+    ];
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    // German source text; i18n.js translates it on screen
+    function quoteHtml(o) {
+      const rows = o.lines.map(l => `<tr><td>${l.qty}</td><td>${esc(l.title)}</td><td class="r">${eur(l.price)}</td><td class="r">${eur(l.price * l.qty)}</td></tr>`).join("");
+      return `
+        <div class="quote__head"><img src="${esc(SHOP.logo)}" alt="${esc(SHOP.name)}"><span class="quote__title">ANGEBOT</span></div>
+        <div class="quote__parties">
+          <div><strong>${esc(SHOP.address[0] || SHOP.name)}</strong><br>${SHOP.address.slice(1).concat([SHOP.email, SHOP.phone].filter(Boolean)).map(esc).join("<br>")}</div>
+          <div><strong>${esc(o.name)}</strong><br>${[o.street, o.city, o.country, o.tel, o.email].map(esc).join("<br>")}</div>
+        </div>
+        <div class="quote__ref"><span>Angebotsnummer</span>: ${esc(o.ref)}<br><span>Datum</span>: ${esc(o.date)}</div>
+        <div class="quote__scroll"><table class="quote__table">
+          <thead><tr><th>Menge</th><th>Artikel</th><th class="r">Einzelpreis</th><th class="r">Gesamt</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+        <table class="quote__sum">
+          <tr><td>Zwischensumme</td><td class="r">${eur(o.total)}</td></tr>
+          <tr><td>Lieferung</td><td class="r">kostenlos</td></tr>
+          <tr class="quote__total"><td>Gesamtbetrag inkl. MwSt.</td><td class="r">${eur(o.total)}</td></tr>
+        </table>
+        <p class="quote__small">Alle Preise inkl. gesetzl. MwSt. Die Lieferung ist kostenlos.</p>
+        ${o.note ? `<p><span>Hinweise zur Lieferung</span>: ${esc(o.note)}</p>` : ""}
+        <ul class="quote__terms">${QUOTE_TERMS.map(s => `<li>${s}</li>`).join("")}</ul>
+        <p class="quote__legal">${SHOP.legal.map(esc).join("<br>")}</p>`;
+    }
+    function showQuote(o) {
+      lastOrder = o;
+      $("#quoteDoc").innerHTML = quoteHtml(o);
+      $("#coMain").hidden = true; $("#quoteView").hidden = false;
+      window.scrollTo({ top: 0 });
+    }
+    function closeQuote() { $("#quoteView").hidden = true; renderCheckout(); }
     let lastOrder = null, logoData = null;
     function loadLogo() {
       if (logoData !== null) return Promise.resolve(logoData);
@@ -432,6 +468,7 @@
       const para = (s, size, col, gap) => { const l = doc.splitTextToSize(s, R - L); need(l.length * size * 0.42 + gap); txt(l, L, y, 0, size, 0, col); y += l.length * size * 0.42 + gap; };
 
       if (logo) doc.addImage(logo.url, "PNG", L, 12, 52, 52 * logo.ratio);
+      // Same content as the on-screen quote (quoteHtml)
       doc.setFillColor(243, 234, 220); doc.rect(120, 14, 75, 18, "F");
       txt(t("ANGEBOT"), 157.5, 26, { align: "center" }, 15, 1, 43);
       txt(SHOP.address[0] || SHOP.name, L, 44, 0, 10, 1);
@@ -459,12 +496,14 @@
         });
         y += h;
       });
-      need(30); y += 4;
-      doc.rect(120, y, 75, 9); txt(t("Gesamtbetrag inkl. MwSt."), 122, y + 6, 0, 9.5, 1); txt(money(o.total), 193, y + 6, { align: "right" }, 9.5, 1);
-      y += 16;
-      para(t("Alle Preise inkl. gesetzl. MwSt. Die Lieferkosten richten sich nach Ihrer Lieferadresse und werden Ihnen vor der Lieferung bestätigt."), 8.5, 90, 4);
+      need(40); y += 4;
+      [[t("Zwischensumme"), money(o.total)], [t("Lieferung"), t("kostenlos")], [t("Gesamtbetrag inkl. MwSt."), money(o.total)]].forEach((r, i) => {
+        const b = i === 2; doc.rect(120, y, 75, 8); txt(r[0], 122, y + 5.5, 0, 9.5, b); txt(r[1], 193, y + 5.5, { align: "right" }, 9.5, b); y += 8;
+      });
+      y += 8;
+      para(t("Alle Preise inkl. gesetzl. MwSt. Die Lieferung ist kostenlos."), 8.5, 90, 4);
       if (o.note) para(`${t("Hinweise zur Lieferung")}: ${o.note}`, 9, 40, 4);
-      para([t("Zahlung per Banküberweisung. Unsere Bankverbindung erhalten Sie per E-Mail."), t("Die Lieferung erfolgt nach Zahlungseingang; den Liefertermin stimmen wir mit Ihnen ab."), t("Bitte geben Sie bei der Überweisung die Angebotsnummer als Verwendungszweck an.")].join("\n"), 9, 40, 8);
+      para(QUOTE_TERMS.map(t).join("\n"), 9, 40, 8);
       need(22);
       SHOP.legal.forEach((s, i) => txt(s, L, y + i * 4, 0, 7.5, 1, 90));
       return doc;
@@ -483,9 +522,8 @@
       es: { s: "Pedido por transferencia – Presupuesto ", h: "Buenos días:", b: "Deseo pagar mi pedido por transferencia bancaria. Por favor, envíenme sus datos bancarios.", a: "Adjunto mi presupuesto.", r: "Número de presupuesto", t: "Importe total con IVA", i: "Artículos", n: "Nombre", p: "Teléfono", e: "Correo electrónico", d: "Dirección de entrega", x: "Indicaciones de entrega", c: "Atentamente," }
     };
     async function payByTransfer(o) {
-      lastOrder = o;
       try { await downloadQuote(o); }
-      catch { showError("Das Angebot konnte nicht erstellt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns."); return; }
+      catch { toast(t("Das Angebot konnte nicht erstellt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns.")); return; }
       const m = MAIL[window.I18N ? I18N.lang : "de"] || MAIL.de, sep = ": ";
       const body = [m.h, "", m.b, "", m.a, "", m.r + sep + o.ref, m.t + sep + eur(o.total), "", m.i + ":"]
         .concat(o.lines.map(l => `- ${l.qty} × ${t(l.title)} – ${eur(l.price * l.qty)}`))
@@ -495,6 +533,9 @@
       finish(o.ref, o.email, "transfer");
       setTimeout(() => { location.href = `mailto:${SHOP.email}?subject=${encodeURIComponent(m.s + o.ref)}&body=${encodeURIComponent(body)}`; }, 700);
     }
+    $("#quoteSend").onclick = () => { if (lastOrder) { $("#quoteView").hidden = true; payByTransfer(lastOrder); } };
+    $("#quotePdf").onclick = () => { if (lastOrder) downloadQuote(lastOrder).catch(() => toast(t("Das Angebot konnte nicht erstellt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns."))); };
+    $("#quoteBack").onclick = closeQuote;
     $("#quoteAgain").onclick = () => { if (lastOrder) downloadQuote(lastOrder).catch(() => toast(t("Das Angebot konnte nicht erstellt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns."))); };
 
     // ----- Online payment: Stripe Embedded Checkout (api/ = Vercel functions) -----
@@ -542,7 +583,7 @@
         closeEmbed();
         showError((err && err.message) || "Die Online-Zahlung ist derzeit nicht verfügbar. Bitte wählen Sie Banküberweisung oder versuchen Sie es später erneut.");
       } finally {
-        submitBtn.disabled = false; submitBtn.textContent = submitLabel;
+        submitBtn.disabled = false; syncSubmit();
       }
     }
     $("#payCancel").onclick = closeEmbed;
@@ -552,8 +593,12 @@
       if (!validate(co, $("#coError"), "Bitte akzeptieren Sie die AGB und die Widerrufsbelehrung.")) return;
       const o = readOrder();
       if (!o.lines.length) return;
-      if (co.zahlung.value === "ueberweisung") payByTransfer(o); else payOnline(o);
+      if (co.zahlung.value === "ueberweisung") showQuote(o); else payOnline(o);
     });
+    // Bank transfer: the form leads to the quote preview; the binding order button is there
+    const syncSubmit = () => { submitBtn.textContent = co.zahlung.value === "ueberweisung" ? "Weiter zum Angebot" : "Zahlungspflichtig bestellen"; };
+    co.addEventListener("change", e => { if (e.target.name === "zahlung") syncSubmit(); });
+    syncSubmit();
 
     // Return from Stripe: confirm the payment on the server before showing success
     const ret = new URLSearchParams(location.search);
