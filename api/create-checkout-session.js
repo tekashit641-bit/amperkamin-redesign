@@ -2,10 +2,10 @@ import { catalogue } from "./_catalogue.js";
 
 const LOCALES = ["de", "fr", "en", "es"];
 const NOTE = {
-  de: "Die Lieferkosten richten sich nach Ihrer Lieferadresse und werden Ihnen vor der Lieferung bestätigt.",
-  fr: "Les frais de livraison dépendent de votre adresse et vous sont confirmés avant la livraison.",
-  en: "Delivery costs depend on your address and will be confirmed before delivery.",
-  es: "Los gastos de envío dependen de su dirección y se le confirmarán antes de la entrega."
+  de: "Die Lieferung ist kostenlos und erfolgt in der Regel innerhalb von 4–7 Werktagen. Den Liefertermin stimmen wir vorher mit Ihnen ab.",
+  fr: "La livraison est gratuite et intervient en général sous 4 à 7 jours ouvrés. Nous convenons de la date avec vous au préalable.",
+  en: "Delivery is free and usually takes 4–7 working days. We will arrange the date with you beforehand.",
+  es: "El envío es gratuito y suele tardar de 4 a 7 días laborables. Acordaremos la fecha con usted previamente."
 };
 const hits = new Map();
 

@@ -62,6 +62,18 @@
     <a href="shop.html" class="btn">Weiter einkaufen</a>
   </section>
 
+  <!-- Bank transfer: quote preview before download / e-mail -->
+  <section class="quoteview" id="quoteView" hidden>
+    <h1>Ihr Angebot</h1>
+    <p class="muted">Bitte prüfen Sie Ihr Angebot. Mit „Zahlungspflichtig bestellen“ wird es als PDF gespeichert und Ihr E-Mail-Programm öffnet sich mit einer vorbereiteten Nachricht an uns.</p>
+    <div class="quote" id="quoteDoc"></div>
+    <div class="quoteview__btns">
+      <button class="btn btn--orange" type="button" id="quoteSend">Zahlungspflichtig bestellen</button>
+      <button class="btn btn--ghost" type="button" id="quotePdf">Als PDF herunterladen</button>
+    </div>
+    <button class="link" type="button" id="quoteBack">← Angaben ändern</button>
+  </section>
+
   <!-- Online payment (Stripe Embedded Checkout) -->
   <section class="payembed" id="payEmbed" hidden>
     <h1>Sichere Zahlung</h1>
@@ -131,10 +143,10 @@
       <ul class="drawer__list co__items" id="coItems"></ul>
       <div class="co__rows">
         <div><span>Zwischensumme</span><span id="coSub"></span></div>
-        <div><span>Lieferung</span><span class="muted">wird nach Lieferadresse berechnet</span></div>
+        <div><span>Lieferung</span><span class="muted">kostenlos</span></div>
         <div class="co__total"><span>Gesamt</span><strong id="coTotal"></strong></div>
       </div>
-      <p class="muted small">inkl. MwSt., zzgl. Lieferkosten</p>
+      <p class="muted small">inkl. MwSt., kostenlose Lieferung</p>
       <a href="shop.html" class="link">← Weitere Produkte hinzufügen</a>
     </aside>
   </div>
@@ -150,7 +162,7 @@
     <div><h3>Service</h3><a href="index.html#faq">Lieferung</a><a href="index.html#faq">Häufige Fragen</a><a href="kontakt.html">Kontakt</a></div>
     <div><h3>Rechtliches</h3><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerrufsbelehrung</a></div>
   </div>
-  <p class="wrap footer__legal">* Alle Preise inkl. gesetzl. MwSt., zzgl. Lieferkosten. © 2026 AMPERKAMIN</p>
+  <p class="wrap footer__legal">* Alle Preise inkl. gesetzl. MwSt., kostenlose Lieferung. © 2026 AMPERKAMIN</p>
 </footer>
 
 <div class="overlay" id="overlay" hidden></div>
@@ -159,7 +171,7 @@
   <ul class="drawer__list" id="cartList"></ul>
   <div class="drawer__foot">
     <div class="sum"><span>Zwischensumme</span><strong id="cartSum">0,00 €</strong></div>
-    <p class="muted small">inkl. MwSt., zzgl. Lieferkosten</p>
+    <p class="muted small">inkl. MwSt., kostenlose Lieferung</p>
     <button class="btn btn--block" id="checkout">Zur Kasse</button>
   </div>
 </aside>
